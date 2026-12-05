@@ -1,5 +1,6 @@
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_safe
 
@@ -80,14 +81,17 @@ def service_list(request):
         {"service": service, "video": service_videos[service.pk]}
         for service in services.filter(pk__in=service_videos).order_by("pk")
     ]
-    tuning_parts = Product.objects.filter(
-        is_active=True, category=Product.Category.ACCESSORY, pk__range=(1001, 1012),
-    ).order_by("pk")
+    products = Product.objects.filter(is_active=True).order_by("category", "pk")
+    parts = []
+    for product in products:
+        photo = preview_photo("product", product.pk)
+        if product.image or photo:
+            parts.append({"product": product, "photo": photo})
     return render(request, "catalog/service_list.html", {
         "services": services,
         "featured_services": featured_services,
         "other_services": services.exclude(pk__in=service_videos),
-        "parts": [{"product": product, "photo": preview_photo("product", product.pk)} for product in tuning_parts],
+        "parts": parts,
     })
 
 
@@ -114,17 +118,7 @@ def article_detail(request, pk):
 
 @require_safe
 def product_list(request):
-    products = Product.objects.filter(is_active=True)
-    category = request.GET.get("category", "")
-    if category in Product.Category.values:
-        products = products.filter(category=category)
-    else:
-        category = ""
-    return render(request, "catalog/product_list.html", {
-        "products": products,
-        "selected_category": category,
-        "categories": Product.Category.choices,
-    })
+    return redirect(f"{reverse('catalog:service_list')}#parts-title")
 
 
 @require_safe

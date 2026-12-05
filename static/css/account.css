@@ -191,7 +191,7 @@
   object-fit: contain;
 }
 
-.account-order-items li, .account-total {
+.account-order-items li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -201,9 +201,9 @@
   border-top: 1px solid var(--line);
 }
 
-.account-order-items li div { display: grid; gap: .15rem; }
+.account-order-items li div { display: grid; gap: .15rem; margin-right: auto; }
+.account-item-photo { width: 5rem; height: 4rem; border-radius: .5rem; object-fit: cover; }
 .account-order-items li span { color: var(--muted); }
-.account .account-total { margin: 0; padding-bottom: 0; }
 
 @media (max-width: 700px) {
   .account-grid, .account-detail { grid-template-columns: 1fr; }

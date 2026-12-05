@@ -56,7 +56,7 @@
     </div>
   {% endif %}
   <section class="parts" aria-labelledby="parts-title">
-    <h2 id="parts-title">Запчасти для Жигулей</h2>
+    <h2 id="parts-title">Запчасти, аксессуары и мерч</h2>
     {% if parts %}
       <p class="parts-note">Демонстрационные цены. Наличие и условия получения подтвердит менеджер.</p>
       <div class="parts-grid">
@@ -64,8 +64,9 @@
           {% include 'catalog/part_purchase.html' with product=item.product photo=item.photo %}
         {% endfor %}
       </div>
+    {% else %}
+      <p>Товаров пока нет.</p>
     {% endif %}
-    <a class="action" href="{% url 'catalog:product_list' %}">В магазин</a>
   </section>
 </main>
 {% endblock %}

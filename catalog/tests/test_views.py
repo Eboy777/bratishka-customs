@@ -17,7 +17,10 @@ class PublicCatalogTests(TestCase):
         for name, key, obj in [("car", "cars", car), ("service", "services", service), ("product", "products", product)]:
             with self.subTest(section=name):
                 page = self.client.get(reverse(f"catalog:{name}_list"))
-                self.assertFalse(page.context[key].exists())
+                if name == "product":
+                    self.assertRedirects(page, reverse("catalog:service_list") + "#parts-title")
+                else:
+                    self.assertFalse(page.context[key].exists())
                 self.assertEqual(self.client.get(reverse(f"catalog:{name}_detail", args=[obj.pk])).status_code, 404)
 
     def test_news_only_shows_published_articles_up_to_now(self):
@@ -36,7 +39,7 @@ class PublicCatalogTests(TestCase):
             self.assertNotContains(page, article.title)
             self.assertEqual(self.client.get(reverse("catalog:article_detail", args=[article.pk])).status_code, 404)
 
-    def test_home_uses_published_works_and_shop_filters_known_categories(self):
+    def test_home_uses_published_works_and_services_show_all_products(self):
         work = WorkExample.objects.create(title="Демонстрационная работа", car_model="ВАЗ 2101")
         WorkExample.objects.create(title="Черновик", car_model="ВАЗ 2105", is_published=False)
         page = self.client.get(reverse("catalog:home"))
@@ -45,11 +48,11 @@ class PublicCatalogTests(TestCase):
         self.assertNotContains(page, "Черновик")
 
         accessory = Product.objects.create(title="Значок", category=Product.Category.ACCESSORY, price=50)
-        merch = Product.objects.create(title="Футболка", category=Product.Category.MERCH, price=80)
-        filtered = self.client.get(reverse("catalog:product_list"), {"category": Product.Category.MERCH})
-        unfiltered = self.client.get(reverse("catalog:product_list"), {"category": "unknown"})
-        self.assertEqual(list(filtered.context["products"]), [merch])
-        self.assertCountEqual(unfiltered.context["products"], [accessory, merch])
+        merch = Product.objects.create(title="Футболка", category=Product.Category.MERCH, price=80, image="products/shirt.jpg")
+        page = self.client.get(reverse("catalog:service_list"))
+        self.assertNotContains(page, accessory.title)
+        self.assertContains(page, merch.title)
+        self.assertRedirects(self.client.get(reverse("catalog:product_list")), reverse("catalog:service_list") + "#parts-title")
 
     def test_showroom_demo_photo_appears_in_list_and_detail(self):
         car = Car.objects.create(pk=2001, title="Машина", price=100, year=1985, mileage=0)
@@ -88,6 +91,6 @@ class ServiceCatalogTests(TestCase):
 
         self.assertContains(page, "Новая услуга")
         self.assertContains(page, "Обновлённое название запчасти")
-        self.assertContains(page, f'href="{reverse("catalog:product_list")}"')
+        self.assertContains(page, 'id="parts-title"')
         self.assertNotContains(page, "Заварка дифференциала")
         self.assertNotContains(page, "Укороченные рулевые сошки")

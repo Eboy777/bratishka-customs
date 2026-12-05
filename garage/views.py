@@ -288,7 +288,11 @@ def order_list(request):
 @verified_login_required
 def order_detail(request, pk):
     order = get_object_or_404(Order, pk=pk, owner=request.user)
-    items = list(order.items.order_by("pk"))
+    items = list(order.items.select_related("car", "product").order_by("pk"))
+    for item in items:
+        position = item.car or item.product
+        item.photo_url = position.image.url if position.image else ""
+        item.preview_photo = session_cart.preview_photo("car" if item.car_id else "product", position.pk)
     return render(request, "garage/order_detail.html", {
         "order": order,
         "items": items,

@@ -19,7 +19,6 @@ class PreviewLoader(Loader):
         "catalog/service_detail.html": "Услуга",
         "catalog/article_list.html": "Новости",
         "catalog/article_detail.html": "Статья",
-        "catalog/product_list.html": "Аксессуары и мерч",
         "catalog/product_detail.html": "Товар",
         "garage/booking_form.html": "Заявка на услугу",
         "garage/submitted.html": "Обращение принято",

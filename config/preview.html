@@ -12,7 +12,7 @@
         <a href="{% url 'catalog:car_list' %}">Машины</a>
         <a href="{% url 'catalog:service_list' %}">Услуги</a>
         <a href="{% url 'catalog:article_list' %}">Новости</a>
-        <a href="{% url 'catalog:product_list' %}">Магазин</a>
+        <a href="{% url 'catalog:service_list' %}#parts-title">Магазин</a>
         <a href="{% url 'garage:booking_create' %}">Оставить заявку</a>
         <a href="{% url 'garage:cart' %}">Корзина</a>
         {% if email_session_verified %}
@@ -48,11 +48,6 @@
             <ul>{% for item in articles %}
                 <li><a href="{% url 'catalog:article_detail' item.pk %}">{{ item.title }}</a></li>
             {% empty %}<li>Новостей пока нет.</li>{% endfor %}</ul>
-        {% elif page == 'catalog/product_list.html' %}
-            <p><a href="{% url 'catalog:product_list' %}">Все</a> · <a href="?category=accessory">Аксессуары</a> · <a href="?category=merch">Мерч</a></p>
-            <ul>{% for item in products %}
-                <li><a href="{% url 'catalog:product_detail' item.pk %}">{{ item.title }}</a> · {{ item.price }} ₽</li>
-            {% empty %}<li>Товаров пока нет.</li>{% endfor %}</ul>
         {% elif service %}
             <h2>{{ service.title }}</h2>
             <p>{{ service.description|linebreaksbr }}</p>
